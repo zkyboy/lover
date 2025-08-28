@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#ff6b9a" />
+  <title>七夕 · 给最爱的你</title>
+  <style>
+    :root{
+      --pink:#ff6b9a;--rose:#ff3d6e;--light:#fff2f6;--dark:#1a0f14;--gold:#ffcf6c;--glass:rgba(255,255,255,.2)
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color: transparent}
+    html,body{height:100%;}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",PingFang SC,Hiragino Sans GB,Microsoft YaHei,Helvetica,Arial,sans-serif;background:#0c0510;color:#fff;overflow:hidden}
+
+    /* 背景图 */
+    .bg{
+      position:fixed;inset:0;background:url('https://your-cdn.com/your-qixi-bg.jpg') center/cover no-repeat;filter:saturate(1.05) contrast(1.05);transform:scale(1.02);
+    }
+    /* 暗角 + 梦幻渐变 */
+    .veil{position:fixed;inset:0;background: radial-gradient(120vw 70vh at 50% 20%, rgba(255,107,154,.32), transparent 60%),
+                                    radial-gradient(80vw 60vh at 80% 80%, rgba(255,205,178,.22), transparent 60%),
+                                    radial-gradient(70vw 50vh at 10% 90%, rgba(161,140,209,.18), transparent 60%);
+          pointer-events:none}
+    .vignette{position:fixed;inset:-2rem;background:radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,.45) 90%);pointer-events:none}
+
+    /* 漂浮爱心 */
+    .hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+    .heart{position:absolute;width:18px;height:18px;transform:rotate(45deg);animation:rise linear forwards;opacity:.9}
+    .heart:before,.heart:after{content:"";position:absolute;width:18px;height:18px;background:currentColor;border-radius:50%}
+    .heart:before{left:-9px}
+    .heart:after{top:-9px}
+    @keyframes rise{0%{transform:translateY(0) rotate(45deg) scale(.8);opacity:.0}
+      10%{opacity:.9}
+      100%{transform:translateY(-110vh) rotate(45deg) scale(1.4);opacity:0}}
+
+    /* 页面布局 */
+    .wrap{position:relative;height:100svh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:16px}
+    header{padding-top:8vh;text-align:center}
+    .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter: blur(6px);font-size:12px;letter-spacing:.2em}
+    h1{margin:.6rem 0 0;font-size:28px;line-height:1.25;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+    .type{display:inline-block;min-height:1.4em;border-right:2px solid rgba(255,255,255,.7);white-space:nowrap;overflow:hidden}
+    .sub{opacity:.9;font-size:14px;margin-top:8px}
+
+    /* 玻璃卡片 */
+    .card{width:100%;max-width:520px;margin:16px auto;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.12);backdrop-filter: blur(10px);
+          box-shadow:0 10px 30px rgba(255,107,154,.18), inset 0 0 0 1px rgba(255,255,255,.12)}
+
+    /* 诗句 */
+    .poem{font-size:15px;line-height:1.75;text-align:center}
+
+    /* 相册走马灯 */
+    .gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+    .gallery::-webkit-scrollbar{height:4px}
+    .gallery::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:999px}
+    .photo{flex:0 0 70%;max-width:70%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;scroll-snap-align:center;position:relative}
+    .photo img{width:100%;height:100%;object-fit:cover;display:block;filter: contrast(1.05) saturate(1.05)}
+    .photo .label{position:absolute;left:10px;bottom:10px;padding:4px 8px;background:rgba(0,0,0,.35);border-radius:999px;font-size:12px}
+
+    /* 时间线 */
+    .timeline{display:grid;gap:10px}
+    .titem{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px rgba(255,207,108,.8)}
+    .titem h4{margin:0;font-size:14px}
+    .titem p{margin:2px 0 0;opacity:.85;font-size:12px}
+
+    /* 底部操作 */
+    .actions{display:flex;gap:12px;justify-content:center}
+    .btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font-weight:700;font-size:14px;letter-spacing:.04em;color:#1b0c12;
+         background:linear-gradient(180deg, #ffd7e5, #ff9fbd);box-shadow:0 8px 18px rgba(255,107,154,.3);}
+    .btn:active{transform:translateY(1px)}
+    .btn--ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.15)}
+
+    /* 漂亮的引导箭头 */
+    .hint{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;opacity:.8}
+    .chev{width:2px;height:16px;background:linear-gradient(180deg, transparent, rgba(255,255,255,.9));border-radius:2px;animation:down 1.6s ease-in-out infinite}
+    @keyframes down{0%{opacity:0;transform:translateY(-4px)}50%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+
+    /* 音乐按钮 */
+    .music{position:fixed;right:14px;top:14px;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.25);border-radius:999px;backdrop-filter:blur(6px);
+           box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);z-index:99}
+    .music i{width:18px;height:18px;border-radius:50%;border:2px solid #fff;border-top-color:transparent;display:inline-block;animation:spin 1.8s linear infinite}
+    .music.paused i{animation-play-state:paused;opacity:.5}
+    .music b{font-size:12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* 点击烟花心形 */
+    canvas#fx{position:fixed;inset:0;pointer-events:none}
+
+    /* 适配安全区 */
+    .safe{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+
+    /* 小屏优化 */
+    @media (max-width:360px){h1{font-size:24px}.photo{flex-basis:80%;max-width:80%}}
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <canvas id="fx"></canvas>
+
+  <!-- 音乐控件：替换 audio 的 src 为你的音乐链接 -->
+  <button class="music paused" id="musicBtn" aria-label="播放/暂停音乐">
+    <i></i><b id="musicLabel">点我播放</b>
+  </button>
+  <audio id="bgm" preload="auto" loop src="https://your-cdn.com/your-love-song.mp3"></audio>
+
+  <main class="wrap">
+    <header>
+      <span class="badge">QIXI ✦ 七夕</span>
+      <h1>
+        <span class="type" id="typeTarget" data-text="给 · 最 · 爱 · 的 · 你">给 · 最 · 爱 · 的 · 你</span>
+      </h1>
+      <div class="sub">银河有迹，心动有你 · 七夕快乐</div>
+    </header>
+
+    <section class="card">
+      <div class="poem">
+        今夜鹊桥边，星河作序篇；<br/>
+        人间灯火阑珊处，都是你的名字。<br/>
+        愿把小小心事，系成一枚流星，坠进你怀里。
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="font-weight:700;margin:2px 0 10px">我们的相册</div>
+      <div class="gallery">
+        <!-- 替换为你的图片链接 -->
+        <figure class="photo"><img src="https://picsum.photos/seed/qixi1/1200/900" alt="回忆1"><figcaption class="label">第一次相遇</figcaption></figure>
+        <figure class="photo"><img src="https://picsum.photos/seed/qixi2/1200/900" alt="回忆2"><figcaption class="label">一起看海</figcaption></figure>
+        <figure class="photo"><img src="https://picsum.photos/seed/qixi3/1200/900" alt="回忆3"><figcaption class="label">街角奶茶</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="font-weight:700;margin:2px 0 10px">Love Timeline</div>
+      <div class="timeline">
+        <div class="titem"><span class="dot"></span><div><h4>第一次心动</h4><p>你的笑，点亮了我的宇宙。</p></div></div>
+        <div class="titem"><span class="dot"></span><div><h4>确定关系</h4><p>从此“我”和“你”，变成“我们”。</p></div></div>
+        <div class="titem"><span class="dot"></span><div><h4>纪念日</h4><p>把平凡的日子，过成有你的节日。</p></div></div>
+      </div>
+    </section>
+
+    <div class="hint">
+      <div class="chev"></div>
+      <div>轻触屏幕，会有小惊喜噢</div>
+    </div>
+
+    <div class="actions safe">
+      <button class="btn" id="confessBtn">♥ 写给你的话</button>
+      <button class="btn btn--ghost" id="shareBtn">生成心动海报</button>
+    </div>
+  </main>
+
+  <script>
+    // 打字机
+    (function(){
+      const el = document.getElementById('typeTarget');
+      const text = el.dataset.text || el.textContent.trim();
+      el.textContent = '';
+      let i = 0;
+      function type(){
+        if(i <= text.length){ el.textContent = text.slice(0,i); i++; requestAnimationFrame(type); }
+      }
+      setTimeout(type, 400);
+    })();
+
+    // 随机漂浮爱心
+    const heartsEl = document.getElementById('hearts');
+    const colors = ['#ff82a9','#ffd1dc','#ffc2d1','#ffe5ec','#ffd6a5'];
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.style.left = Math.random()*100 + 'vw';
+      h.style.bottom = '-20px';
+      h.style.color = colors[Math.floor(Math.random()*colors.length)];
+      const dur = 5 + Math.random()*4; h.style.animationDuration = dur+'s';
+      heartsEl.appendChild(h);
+      setTimeout(()=>h.remove(), dur*1000);
+    }
+    setInterval(spawnHeart, 800);
+
+    // 音乐播放控制（需要用户手势）
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('musicBtn');
+    const musicLabel = document.getElementById('musicLabel');
+    let playing = false;
+    function toggleMusic(){
+      if(!playing){ bgm.play().then(()=>{ playing=true; musicBtn.classList.remove('paused'); musicLabel.textContent='正在播放'; }).catch(()=>{}); }
+      else { bgm.pause(); playing=false; musicBtn.classList.add('paused'); musicLabel.textContent='点我播放'; }
+    }
+    musicBtn.addEventListener('click', toggleMusic);
+
+    // 首次用户任意触摸即尝试播放
+    window.addEventListener('touchstart', ()=>{ if(!playing){ toggleMusic(); } }, {once:true});
+    window.addEventListener('click', ()=>{ if(!playing){ toggleMusic(); } }, {once:true});
+
+    // 轻触烟花心形
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W,H; function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; } resize();
+    window.addEventListener('resize', resize);
+
+    const particles = [];
+    function heartPoints(cx,cy,s){
+      // 心形方程采样
+      const pts=[]; for(let a=0;a<Math.PI*2;a+=Math.PI/40){
+        const x = 16*Math.pow(Math.sin(a),3);
+        const y = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+        pts.push({x: cx + x*s, y: cy - y*s});
+      } return pts;
+    }
+    function burst(x,y){
+      const pts = heartPoints(x,y,6+Math.random()*1.8);
+      for(const p of pts){ particles.push({x,y,tx:p.x,ty:p.y,life:0,max:40,alpha:1}); }
+    }
+    function step(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i]; p.life++;
+        const t = p.life/p.max; const ease = t<.5? 2*t*t : -1+(4-2*t)*t; // easeInOut
+        const nx = p.x + (p.tx-p.x)*ease; const ny = p.y + (p.ty-p.y)*ease;
+        p.alpha = 1 - t; ctx.globalAlpha = Math.max(p.alpha,0);
+        ctx.beginPath(); ctx.arc(nx, ny, 2, 0, Math.PI*2); ctx.fillStyle = colors[(i)%colors.length]; ctx.fill();
+        if(p.life>=p.max) particles.splice(i,1);
+      }
+      requestAnimationFrame(step);
+    }
+    step();
+    window.addEventListener('click', (e)=> burst(e.clientX, e.clientY));
+    window.addEventListener('touchstart', (e)=>{
+      const t=e.touches[0]; burst(t.clientX, t.clientY);
+    });
+
+    // 告白弹窗 & 海报（纯前端简版）
+    const confessBtn = document.getElementById('confessBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    function modal(html){
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99;';
+      m.innerHTML = `<div style="width:86vw;max-width:520px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)">
+        ${html}
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">
+          <button id="closeM" class="btn btn--ghost">关闭</button>
+          <button id="okM" class="btn">确定</button>
+        </div>
+      </div>`;
+      document.body.appendChild(m);
+      m.querySelector('#closeM').onclick = ()=> m.remove();
+      return {el:m, ok: m.querySelector('#okM')};
+    }
+
+    confessBtn.addEventListener('click', ()=>{
+      const {el, ok} = modal(`<div style="font-weight:700;margin-bottom:8px">写给你的话</div>
+        <textarea id='words' rows='5' placeholder='想说的话…' style='width:100%;border-radius:12px;border:0;padding:10px;background:rgba(255,255,255,.85);color:#333;'></textarea>`);
+      ok.onclick = ()=>{
+        const v = el.querySelector('#words').value.trim();
+        if(v){ localStorage.setItem('qixi_words', v); alert('已保存到页面中，刷新仍可看到~'); }
+        el.remove();
+      }
+    });
+
+    // 简易海报：将句子+日期合成到画布导出
+    shareBtn.addEventListener('click', ()=>{
+      const text = localStorage.getItem('qixi_words') || '银河有迹，心动有你';
+      const c=document.createElement('canvas'); const s=2; const w=360*s, h=640*s; c.width=w; c.height=h; const x=c.getContext('2d');
+      // 背景渐变
+      const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#2b1331'); g.addColorStop(1,'#6b1f3a'); x.fillStyle=g; x.fillRect(0,0,w,h);
+      // 点点星光
+      for(let i=0;i<160;i++){ x.globalAlpha=Math.random(); x.fillStyle='#fff'; x.beginPath(); x.arc(Math.random()*w, Math.random()*h*.7, Math.random()*2+0.4, 0, Math.PI*2); x.fill(); }
+      x.globalAlpha=1;
+      // 大标题
+      x.fillStyle='#ffd7e5'; x.font='bold '+(28*s)+'px system-ui'; x.textAlign='center'; x.fillText('七夕快乐', w/2, 60*s);
+      // 心形路径
+      x.fillStyle='#ff8fb6'; x.beginPath();
+      const cx=w/2, cy=h*.42, size=38*s; for(let a=0;a<=Math.PI*2;a+=Math.PI/60){
+        const X = 16*Math.pow(Math.sin(a),3); const Y = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+        const px = cx + X*size, py = cy - Y*size; a?x.lineTo(px,py):x.moveTo(px,py);
+      } x.closePath(); x.globalAlpha=.85; x.fill(); x.globalAlpha=1;
+      // 文案
+      x.fillStyle='#fff'; x.font=(16*s)+'px system-ui'; const lines=[]; const max=22; let t=text;
+      while(t.length){ lines.push(t.slice(0,max)); t=t.slice(max); }
+      lines.forEach((ln,i)=> x.fillText(ln, w/2, cy + (i*24*s)) );
+      // 日期
+      const d=new Date(); const ds=d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
+      x.fillStyle='#ffd6a5'; x.font=(12*s)+'px system-ui'; x.fillText(ds, w/2, h-40*s);
+      const url=c.toDataURL('image/png');
+      const a=document.createElement('a'); a.href=url; a.download='qixi_poster.png'; a.click();
+    });
+
+    // PWA式顶部提示（可选）
+    if('serviceWorker' in navigator){ /* 可自行扩展 SW 缓存 */ }
+  </script>
+</body>
+</html>
